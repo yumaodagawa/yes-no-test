@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YesNo API 判定アプリ</title>
+    <style>
+        /* 簡単な見た目の設定 */
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        #result-area {
+            margin-top: 20px;
+        }
+        img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .answer-text {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            text-transform: uppercase; /* 大文字にする */
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Yes か No か悩みを聞きます</h1>
+    <p>心の中で質問を唱えて、ボタンを押してください。</p>
+    
+    <button id="get-answer-btn">答えを聞く！</button>
+
+    <div id="result-area">
+        <p class="answer-text" id="answer-text"></p>
+        <img id="answer-image" src="" alt="" style="display:none;">
+    </div>
+
+    <script>
+        // ボタンと表示エリアの要素を取得
+        const button = document.getElementById('get-answer-btn');
+        const answerText = document.getElementById('answer-text');
+        const answerImage = document.getElementById('answer-image');
+
+        // ボタンがクリックされた時の処理
+        button.addEventListener('click', async () => {
+            
+            // 読み込み中であることを表示
+            answerText.textContent = "考え中...";
+            answerImage.style.display = 'none';
+
+            try {
+                // 1. APIにアクセスしてデータを取得 (fetch)
+                const response = await fetch('https://yesno.wtf/api');
+                
+                // 2. データをJSON形式として読み込む
+                const data = await response.json();
+
+                // コンソールでデータの中身を確認（F12キーの開発者ツールで見れます）
+                console.log(data); 
+
+                // 3. 画面に表示する
+                answerText.textContent = data.answer; // "yes" または "no"
+                answerImage.src = data.image;         // GIF画像のURL
+                answerImage.style.display = 'inline'; // 画像を表示
+
+                // Yesなら青、Noなら赤にするなどの遊び心
+                if(data.answer === 'yes') {
+                    answerText.style.color = 'blue';
+                } else {
+                    answerText.style.color = 'red';
+                }
+
+            } catch (error) {
+                // エラーが起きた場合
+                console.error('エラーが発生しました:', error);
+                answerText.textContent = "エラーが発生しました。もう一度試してください。";
+            }
+        });
+    </script>
+</body>
+</html>
